@@ -195,6 +195,7 @@ python -m pytest -v
 }
 ```
 **Configuration(.env):**
+```text
 API_HOST=127.0.0.1
 API_PORT=8000
 API_URL=[http://127.0.0.1:8000](http://127.0.0.1:8000)
@@ -202,3 +203,4 @@ MODEL_PATH=models/fraud_model.joblib
 HASH_SALT=alpha_coders_aihack26_salt
 REVIEW_THRESHOLD=0.45
 BLOCK_THRESHOLD=0.80
+```
