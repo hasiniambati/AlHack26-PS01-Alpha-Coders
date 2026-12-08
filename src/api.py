@@ -1,18 +1,20 @@
 ﻿import os
 import time
 from typing import List
+
 import joblib
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
-from src.features import build_features, FEATURE_COLUMNS, FEATURE_LABELS
+from src.features import FEATURE_COLUMNS, FEATURE_LABELS, build_features
 from src.privacy import sanitize_transaction
 from src.train import train_and_evaluate
 
 try:
     import shap
+
     HAS_SHAP = True
 except Exception:
     shap = None
@@ -62,6 +64,7 @@ class ScoringResponse(BaseModel):
 
 def load_artifacts():
     if not os.path.exists(MODEL_PATH):
+        os.makedirs(os.path.dirname(MODEL_PATH) or ".", exist_ok=True)
         train_and_evaluate(MODEL_PATH)
     artifact = joblib.load(MODEL_PATH)
     model = artifact["model"]
@@ -100,7 +103,6 @@ def compute_contributions(X: pd.DataFrame) -> np.ndarray:
             return arr[0, :, 1]
         return arr[0]
 
-    # LightGBM native tree contributions (last column is base/bias term)
     contrib = MODEL.booster_.predict(X, pred_contrib=True)
     return np.asarray(contrib[0, :-1], dtype=float)
 
@@ -130,7 +132,7 @@ def score_transaction(tx: TransactionRequest):
 
     row_contrib = compute_contributions(X)
     top_idx = np.argsort(np.abs(row_contrib))[::-1][:3]
-    reasons = []
+    reasons: List[ReasonCode] = []
     for idx in top_idx:
         feat = FEATURE_COLUMNS[int(idx)]
         reasons.append(
