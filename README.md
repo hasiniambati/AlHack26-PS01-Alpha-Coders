@@ -100,10 +100,9 @@ AIHack26-PS01-AlphaCoders/
 ---
 
 ## 6. Setup and Run Steps (CPU Laptop)
-* **Requirements:** Python 3.10+ on a standard CPU laptop (no GPU or paid cloud services required).
+* **Requirements**: Python 3.10+ on a standard CPU laptop (no GPU required).
 
-### 1. Create & Activate Virtual Environment
-
+### 1. Create & Activate Virtual Environment:
 ```powershell
 python -m venv .venv
 # Windows PowerShell:
@@ -111,38 +110,33 @@ python -m venv .venv
 # Linux / WSL / macOS:
 source .venv/bin/activate
 ```
-### 2.Install Dependencies
 
+### 2. Install Dependencies:
 ```powershell
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 python -m pip install --upgrade "numpy>=2.0,<2.3"
 ```
 
-### 3.Train Model on pasim.csv
-
+### 3. Train Model on paysim.csv:
 ```powershell
 python -m src.train
 ```
 
-### 4.Start FastAPI Backend(Terminal 1)
-
+### 4. Start FastAPI Backend (Terminal 1):
 ```powershell
 python -m uvicorn src.api:app --host 127.0.0.1 --port 8000
 ```
 
-### 5.Launch Streamlit Dashboard(Terminal 2)
-
+### 5. Launch ShieldUPI Streamlit App (Terminal 2):
 ```powershell
 python -m streamlit run app/streamlit_app.py
 ```
 
-### 6.Run Automated Tests
-
+### 6. Run Automated Tests:
 ```powershell
 python -m pytest -v
 ```
-
 ## API Reference
 
 ### `POST /score`
@@ -194,6 +188,9 @@ python -m pytest -v
   ]
 }
 ```
+
+---
+
 **Configuration(.env):**
 ```text
 API_HOST=127.0.0.1
@@ -204,3 +201,5 @@ HASH_SALT=alpha_coders_aihack26_salt
 REVIEW_THRESHOLD=0.45
 BLOCK_THRESHOLD=0.80
 ```
+
+
