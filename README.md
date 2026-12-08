@@ -72,43 +72,133 @@ PaySim / Simulated UPI Stream
 ## Project Structure
 
 ```text
-AlHack26-PS01-AlphaCoders/
+AIHack26-PS01-AlphaCoders/
 ├── app/
-│   └── streamlit_app.py          # Analyst dashboard, threshold sliders & stream simulator
+│   └── streamlit_app.py      # Real-time Streamlit dashboard, batch simulator & manual tester
+├── data/
+│   └── paysim.csv            # Place Kaggle PaySim CSV here (auto-ignored by Git)
 ├── docs/
-│   ├── architecture.md           # System architecture & data-flow notes
-│   ├── test_report.md            # Held-out test metrics vs. baseline & CPU latency
-│   ├── screenshots/              # Dashboard UI screenshots
-│   └── pitch_deck.pdf            # 5-slide hackathon pitch deck
-├── notebooks/
-│   └── 01_eda_and_baseline.ipynb # Exploratory analysis & baseline experiments
+│   └── ARCHITECTURE.md       # End-to-end architecture & threshold routing notes
+├── models/
+│   ├── fraud_model.joblib    # Serialized LightGBM model, feature list & evaluation metrics
+│   └── metrics.json          # Baseline vs. LightGBM benchmark summary
 ├── src/
-│   ├── config.py                 # Runtime thresholds (allow/review/block) & safe logger
-│   ├── data.py                   # PaySim loader, stratified sampler & synthetic UPI stream
-│   ├── features.py               # Leak-free feature engineering pipeline
-│   ├── train.py                  # Baseline vs. LightGBM/XGBoost training & evaluation
-│   ├── explain.py                # SHAP TreeExplainer top-3 reason code mapper
-│   └── api.py                    # FastAPI scoring endpoints (/health, /score)
-├── .env.example                  # Non-secret configuration template
+│   ├── __init__.py
+│   ├── api.py                # FastAPI /health & /score endpoints with SHAP / LightGBM contrib
+│   ├── data.py               # Loads data/paysim.csv, paysim.csv, or generates synthetic data
+│   ├── features.py           # 15 domain-engineered UPI fraud & ledger consistency features
+│   ├── privacy.py            # Salted SHA-256 UPI ID hashing & sensitive field stripping
+│   └── train.py              # Trains Logistic Regression baseline & LightGBM classifier
+├── tests/
+│   └── test_pipeline.py      # Pytest suite verifying privacy hashing, /health & /score
+├── .env.example              # Environment variables for API host, thresholds & hash salt
 ├── .gitignore
-├── README.md
-└── requirements.txt              # Pinned CPU-compatible Python dependencies
+├── requirements.txt
+└── README.md
 ```
 
 ---
+
 ## 6. Setup and Run Steps (CPU Laptop)
 * **Requirements:** Python 3.10+ on a standard CPU laptop (no GPU or paid cloud services required).
 
-1. **Clone & install dependencies:**
-   ```bash
-   git clone [https://github.com/hasiniambati/AlHack26-PS01-AlphaCoders.git](https://github.com/hasiniambati/AlHack26-PS01-AlphaCoders.git)
-   cd AlHack26-PS01-AlphaCoders
-   python -m venv .venv
-   ```
-2. **Configure environment:**
-   ```bash
-   copy .env.example .env
-   ```
+### 1. Create & Activate Virtual Environment
 
-   .\.venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
+```powershell
+python -m venv .venv
+# Windows PowerShell:
+.venv\Scripts\Activate.ps1
+# Linux / WSL / macOS:
+source .venv/bin/activate
+```
+### 2.Install Dependencies
+
+```powershell
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m pip install --upgrade "numpy>=2.0,<2.3"
+```
+
+### 3.Train Model on pasim.csv
+
+```powershell
+python -m src.train
+```
+
+### 4.Start FastAPI Backend(Terminal 1)
+
+```powershell
+python -m uvicorn src.api:app --host 127.0.0.1 --port 8000
+```
+
+### 5.Launch Streamlit Dashboard(Terminal 2)
+
+```powershell
+python -m streamlit run app/streamlit_app.py
+```
+
+### 6.Run Automated Tests
+
+```powershell
+python -m pytest -v
+```
+
+## API Reference
+
+### `POST /score`
+
+**Sample Request:**
+```json
+{
+  "transaction_id": "UPI20261208001",
+  "sender_id": "user_a@okaxis",
+  "receiver_id": "merchant_x@ybl",
+  "step": 2,
+  "type": "TRANSFER",
+  "amount": 95000.0,
+  "oldbalanceOrg": 96000.0,
+  "newbalanceOrig": 1000.0,
+  "oldbalanceDest": 0.0,
+  "newbalanceDest": 0.0
+}
+```
+**Sample Response:**
+```json
+{
+  "transaction_id": "UPI20261208001",
+  "sender_hash": "8f3c9a12e4b701d9",
+  "receiver_hash": "4a19d07c82ef53b1",
+  "fraud_probability": 0.9642,
+  "decision": "BLOCK",
+  "latency_ms": 6.42,
+  "explainer_mode": "lightgbm_contrib",
+  "top_reasons": [
+    {
+      "feature": "amount_to_org_ratio",
+      "description": "High ratio of amount to available balance",
+      "shap_impact": 3.412,
+      "value": 0.9896
+    },
+    {
+      "feature": "dest_unchanged_flag",
+      "description": "Receiver balance did not reflect credit",
+      "shap_impact": 2.185,
+      "value": 1.0
+    },
+    {
+      "feature": "is_transfer_or_cashout",
+      "description": "High-risk transfer/cash-out channel",
+      "shap_impact": 1.64,
+      "value": 1.0
+    }
+  ]
+}
+```
+**Configuration(.env):**
+API_HOST=127.0.0.1
+API_PORT=8000
+API_URL=[http://127.0.0.1:8000](http://127.0.0.1:8000)
+MODEL_PATH=models/fraud_model.joblib
+HASH_SALT=alpha_coders_aihack26_salt
+REVIEW_THRESHOLD=0.45
+BLOCK_THRESHOLD=0.80
