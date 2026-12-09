@@ -7,6 +7,14 @@
 
 ---
 
+### Live Demo & Deliverables
+```text
+- Streamlit Cloud App: https://shieldupi.streamlit.app/
+- Demo Video (2-3 minutes): 
+- Pitch Deck (5 slides): docs/pitch_deck.pdf
+```
+---
+
 ## 2. Team Details
 - **Team Name:** Alpha Coders
 - **College:** G. Pullaiah College of Engineering and Technology (GPCET), Kurnool
@@ -201,5 +209,7 @@ HASH_SALT=alpha_coders_aihack26_salt
 REVIEW_THRESHOLD=0.45
 BLOCK_THRESHOLD=0.80
 ```
+
+
 
 
