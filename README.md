@@ -7,13 +7,10 @@
 
 ---
 
-### Live Demo & Deliverables
-```text
-- Streamlit Cloud App: https://shieldupi.streamlit.app/
-- Demo Video (2-3 minutes): 
-- Pitch Deck (5 slides): docs/pitch_deck.pdf
-```
----
+## Live Demo & Deliverables
+- **Streamlit Cloud App:** [ShieldUPI Live App](https://shieldupi.streamlit.app/)
+- **Demo Video (2–3 minutes):** [Google Drive Link](https://drive.google.com/file/d/1R_CvXi7flqBHJW1H2I2ycDTVCCEHvhzF/view?usp=sharing)
+- **Pitch Deck (5 slides):** [5-Slide Pitch Deck PDF](docs/pitch_deck.pdf)---
 
 ## 2. Team Details
 - **Team Name:** Alpha Coders
